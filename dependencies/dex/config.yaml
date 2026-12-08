@@ -1,0 +1,19 @@
+# config.yaml
+issuer: http://localhost:5556/dex
+storage:
+  type: memory
+web:
+  http: 0.0.0.0:5556
+staticClients:
+  - id: talkocer
+    redirectURIs:
+      - 'http://localhost:5278/api/oauth/callback'
+    name: 'Talkocer'
+    secret: niedozgadnieciaez
+enablePasswordDB: true
+staticPasswords:
+  - email: "admin@example.com"
+    #password - qwerty
+    hash: "$2a$10$Obsn7K.J0CPYkKZKGzrVkuA676hkB0tQtE.uO9o1jgzqg1C5rPxdi"
+    username: "admin"
+    userID: "1234"

@@ -1,0 +1,13 @@
+services: 
+    db:
+        image: docker.io/library/mariadb:latest
+        restart: always
+        environment:
+            MARIADB_ROOT_PASSWORD: adminqwerty
+            MARIADB_USER: todocer
+            MARIADB_PASSWORD: niedozgadnieciaez
+            MARIADB_DATABASE: todocer
+        volumes:
+            - ./schema.sql:/docker-entrypoint-initdb.d/schema.sql:Z
+        ports:
+            - "3306:3306"
