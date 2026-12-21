@@ -1,0 +1,296 @@
+openapi: 3.0.3
+
+info:
+  title: Todocer API
+  description: API spec for todocer app
+  version: 0.0.0
+servers:
+  - url: 'http://localhost:5002'
+    description: "Local test server"
+paths:
+  /api/oauth/login:
+    get:
+      summary: Redirects user to authorization server with needed params
+      responses:
+        "302":
+          description: Authorization url
+          headers:
+            Location:
+              description: Authorization url
+              schema:
+                type:  string
+                format: uri
+              example: 'localhost:5501/dex/auth'
+  /api/oauth/callback:
+    get:
+      summary: Callback OAuth
+      parameters:
+        - name: code
+          in: query
+          required: true
+          schema: 
+            type: string
+        - name: state
+          in: query
+          required: true
+          schema:
+            type: string
+      responses: 
+        "200":
+          description: Succesful callback
+          headers: 
+            Set-Cookie:
+              schema:
+                type: string
+              example: >-
+                access_token=abdadsa
+                Path=/; HttpOnly 
+        "401":
+          description: Unauthorized
+  /api/oauth/status:
+    get:
+      summary: Returns actual status of authentication
+      responses:
+        "200":
+          description: status succesful
+          content:
+            application/json:
+              schema:
+                oneOf:
+                  - $ref: '#/components/schemas/AuthenticatedStatus'
+                  - $ref: '#/components/schemas/PendingRegistrationStatus'
+                  - $ref: '#/components/schemas/UnauthenticatedStatus'
+                discriminator:
+                  propertyName: status
+                  mapping:
+                    authenticated: '#/components/schemas/AuthenticatedStatus'
+                    pending_registration: '#/components/schemas/PendingRegistrationStatus'
+                    unauthenticated: '#/components/schemas/Unauthenticated'
+        "500":
+          description: Internal server error
+  /api/todo:
+    get:
+      summary: Gets tasks with server limit and offset, open first
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              $ref: "#/components/schemas/RequestTodoDto"
+      responses:
+        "200":
+          description: Get succesful
+          content: 
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  $ref: "#/components/schemas/TodoDto"
+        "401":
+          description: Unauthorized
+    post:
+      summary: Creates new todo
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: array
+              $ref: "#/components/schemas/CreateTodoDto"
+      responses:
+        "201":
+          description: Create succesful
+          content:
+            application/json:
+              schema:
+                description: Id of created todo
+                type: integer
+        "401":
+          description: Unauthorized.
+  /api/todo/{todoId}:
+    get:
+      summary: Gets todo with specified {todoId}
+      parameters:
+        - name: todoId
+          in: path
+          required: true
+          description: Todo Id
+          schema:
+            type: integer
+            format: int64
+      responses:
+        "200":
+          description: Get succesful
+          content: 
+            application/json:
+              schema:
+                type: object
+                $ref: "#/components/schemas/TodoDto"
+        "401":
+          description: Unauthorized.
+    patch:
+      summary: Patches todo with specified {todoId}
+      parameters:
+        - name: todoId
+          in: path
+          required: true
+          description: Todo Id
+          schema:
+            type: integer
+            format: int64
+      responses:
+        "204":
+          description: Modification succesful
+        "401":
+          description: Unauthorized.
+    delete:
+      summary: Deletes todo with specified {todoId}, and its children todo
+      parameters:
+        - name: todoId
+          in: path
+          required: true
+          description: Todo Id
+          schema:
+            type: integer
+            format: int64
+      responses: 
+        "204":
+          description: Delete succesful
+        "401":
+          description: Unauthorized
+  /api/current/user:
+    get:
+      summary: Gets current user dto
+      responses:
+        "200":
+          description: Get user succesful
+          content:
+            application/json:
+              schema:
+                type: object
+                $ref: "#/components/schemas/UserDto"
+        "401":
+          description: Unauthorized.
+  /api/current/session:
+    get:
+      summary: Gets current session dto
+      responses:
+        "200":
+          description: Get session succesful
+          content:
+            application/json:
+              schema:
+                type: object
+                $ref: "#/components/schemas/SessionDto"
+        "401":
+          description: Unauthorized.
+
+
+components:
+  securitySchemes: 
+    cookieAuth:
+      type: apiKey
+      in: cookie
+      name: todocer_token
+      description: Opaque token set after login to oauth
+  schemas:
+    AuthenticatedStatus:
+      type: object
+      properties:
+        status:
+          type: string
+        user: 
+          type: object
+          properties:
+            id:
+              type: number
+              format: int64
+            username:
+              type: string
+    PendingRegistrationStatus:
+      type: object
+      properties:
+        status:
+          type: string
+    UnauthenticatedStatus:
+      type: object
+      properties:
+        status:
+          type: string
+    RequestTodoDto:
+      type: object
+      properties:
+        limit: 
+          type: number
+          format: int64
+        offset:
+          type: number
+          format: int64
+    TodoDto:
+      type: object
+      properties:
+        id:
+          type: number
+          format: int64
+        author:
+          type: object
+          properties:
+            id:
+              type: number
+            username:
+              type: string
+        title:
+          type: string
+        description:
+          type: string
+        children_tasks:
+          type: array
+          items:
+            type: object
+            $ref: "TodoDto"
+        created_at:
+          type: string
+          format: date-time
+        deadline_at:
+          type: string
+          format: date-time
+        completed_at:
+          type: string
+          format: date-time
+      required: 
+        - id
+        - title
+        - created_at
+    CreateTodoDto:
+      type: object
+      properties:
+        title:
+          type: string
+        description:
+          type: string
+        parent_task_id:
+          type: number
+    UserDto:
+      type: object
+      properties:
+        id:
+          type: number
+        username:
+          type: string
+        created_at:
+          type: string
+          format: date-time
+    SessionDto:
+      type: object
+      properties:
+        created_at:
+          type: string
+          format: date-time
+        expires_at:
+          type: string
+          format: date-time
+
+security: 
+  - cookieAuth: []
