@@ -16,12 +16,21 @@ export class OAuthRepository
     async getOpenLoginTransaction(stateHash:string):Promise<LoginTransactionModel>
     {
         const [rows] = await this.db.execute<RowDataPacket[]>(
-            "SELECT id,nonce,code_verifier,redirect_uri,created_at,expires_at,completed_at FROM oauth_login_transactions WHERE state_hash=? AND expires_at>= NOW() AND completed_at IS NULL",
+            "SELECT id,nonce,code_verifier,redirect_uri,created_at,expires_at FROM oauth_login_transactions WHERE state_hash=? AND expires_at>= NOW() AND completed_at IS NULL",
             [stateHash]
         );
         if(rows.length<1)
             throw new Error("There is no row with this state hash!");
-        return rows[0] as LoginTransactionModel;
+        return {
+            id:rows[0]!.id,
+            stateHash,
+            nonce:rows[0]!.nonce,
+            codeVerifier:rows[0]!.code_verifier,
+            redirectUri:rows[0]!.redirect_uri,
+            createdAt:rows[0]!.created_at,
+            expiresAt:rows[0]!.expires_at,
+            completedAt:null
+        };
     }
     async hasOpenLoginTransaction(stateHash:string):Promise<boolean>
     {

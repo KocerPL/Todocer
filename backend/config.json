@@ -2,7 +2,11 @@
     "oauth":{
         "clientId":"todocer",
         "authorizationEndpoint":"http://localhost:5556/dex/auth",
-        "redirectUri":"http://localhost:5002/api/oauth/callback"
+        "redirectUri":"http://localhost:5002/api/oauth/callback",
+        "tokenEndpoint":"http://localhost:5556/dex/token",
+        "clientSecret":"niedozgadnieciaez",
+        "keysEndpoint":"http://localhost:5556/dex/keys",
+        "issuer":"http://localhost:5556/dex"
     },
     "database":{
         "host":"localhost",
@@ -10,5 +14,8 @@
         "user":"todocer",
         "password":"niedozgadnieciaez",
         "database":"todocer"
+    },
+    "frontend":{
+        "mainPageUrl":"http://localhost:5002/"
     }
 }

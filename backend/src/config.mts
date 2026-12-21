@@ -3,7 +3,11 @@ export interface Config
     oauth:{
         clientId:string,
         authorizationEndpoint:string,
-        redirectUri:string
+        redirectUri:string,
+        tokenEndpoint:string,
+        clientSecret:string,
+        keysEndpoint:string,
+        issuer:string
     },
     database:{
         host:string,
@@ -11,5 +15,8 @@ export interface Config
         user:string,
         password:string,
         database:string
+    }
+    frontend:{
+        mainPageUrl:string
     }
 }
