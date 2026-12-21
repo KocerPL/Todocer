@@ -24,7 +24,7 @@ DROP TABLE IF EXISTS `oauth_login_transactions`;
 SET @saved_cs_client     = @@character_set_client;
 SET character_set_client = utf8mb4;
 CREATE TABLE `oauth_login_transactions` (
-  `id` bigint(20) unsigned NOT NULL,
+  `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
   `state_hash` varchar(255) NOT NULL,
   `nonce` varchar(255) NOT NULL,
   `code_verifier` varchar(255) NOT NULL,
@@ -34,7 +34,7 @@ CREATE TABLE `oauth_login_transactions` (
   `completed_at` datetime DEFAULT NULL,
   PRIMARY KEY (`id`),
   UNIQUE KEY `oauth_login_transactions_unique` (`state_hash`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_uca1400_ai_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=11 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_uca1400_ai_ci;
 SET character_set_client = @saved_cs_client;
 
 --
@@ -132,4 +132,4 @@ SET CHARACTER_SET_RESULTS=@OLD_CHARACTER_SET_RESULTS;
 SET COLLATION_CONNECTION=@OLD_COLLATION_CONNECTION;
 /*M!100616 SET NOTE_VERBOSITY=@OLD_NOTE_VERBOSITY */;
 
--- Dump completed on 2026-12-21 16:17:37
+-- Dump completed on 2026-12-21 18:43:49

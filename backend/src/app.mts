@@ -1,6 +1,7 @@
 import "reflect-metadata";
+import "./infrastructure/DependencyInjection.mjs";
 import { createExpressServer } from "routing-controllers";
-import { OAuthController } from "./controlers/oauth.controller.mjs";
+import { OAuthController } from "./controlers/OAuth.controller.mjs";
 
 
 

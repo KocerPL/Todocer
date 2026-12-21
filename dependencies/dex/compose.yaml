@@ -1,7 +1,7 @@
 services:
   dex:
     image: docker.io/dexidp/dex:latest
-    container_name: dex
+    container_name: dex_todocer
     ports:
       - "5556:5556"
     volumes:

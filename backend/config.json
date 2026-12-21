@@ -1,0 +1,14 @@
+{
+    "oauth":{
+        "clientId":"todocer",
+        "authorizationEndpoint":"http://localhost:5556/dex/auth",
+        "redirectUri":"http://localhost:5002/api/oauth/callback"
+    },
+    "database":{
+        "host":"localhost",
+        "port":3306,
+        "user":"todocer",
+        "password":"niedozgadnieciaez",
+        "database":"todocer"
+    }
+}

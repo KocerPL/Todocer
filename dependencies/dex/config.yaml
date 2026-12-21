@@ -5,10 +5,10 @@ storage:
 web:
   http: 0.0.0.0:5556
 staticClients:
-  - id: talkocer
+  - id: todocer
     redirectURIs:
-      - 'http://localhost:5278/api/oauth/callback'
-    name: 'Talkocer'
+      - 'http://localhost:5002/api/oauth/callback'
+    name: 'todocer'
     secret: niedozgadnieciaez
 enablePasswordDB: true
 staticPasswords:
