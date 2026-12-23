@@ -102,8 +102,8 @@ export class OAuthService
                 username:identity.username??"Unknown",
                 issuer:identity.issuer,
                 subject:identity.subject,
-                created_at:new Date(),
-                updated_at:undefined
+                createdAt:new Date(),
+                updatedAt:undefined
             }
         }
         else 

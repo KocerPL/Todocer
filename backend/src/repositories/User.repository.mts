@@ -21,8 +21,8 @@ export class UserRepository
             issuer,
             subject,
             username: rows[0]!.username,
-            created_at: rows[0]!.created_at,
-            updated_at: rows[0]!.updated_at
+            createdAt: rows[0]!.created_at,
+            updatedAt: rows[0]!.updated_at
         }
     }
     async hasUserWithExternalIdentity(
