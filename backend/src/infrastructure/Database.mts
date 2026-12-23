@@ -13,6 +13,7 @@ export class Database {
             password: process.env.DB_PASSWORD?? config.database.password,
             database: process.env.DB_NAME??config.database.database,
 
+            namedPlaceholders: true,
             waitForConnections:true,
             connectionLimit:10,
             queueLimit:0,

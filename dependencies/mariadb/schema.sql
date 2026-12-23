@@ -140,7 +140,7 @@ BEGIN
 		SIGNAL SQLSTATE '45000'
 			SET MESSAGE_TEXT = 'Limit count is null or less than zero!';
 	END IF;
-	IF offset_count IS NULL OR offset_count <=0 THEN
+	IF offset_count IS NULL OR offset_count <0 THEN
 		SIGNAL SQLSTATE '45000'
 			SET MESSAGE_TEXT = 'Offset count is null or less than zero!';
 	END IF;
@@ -174,4 +174,4 @@ SET CHARACTER_SET_RESULTS=@OLD_CHARACTER_SET_RESULTS;
 SET COLLATION_CONNECTION=@OLD_COLLATION_CONNECTION;
 /*M!100616 SET NOTE_VERBOSITY=@OLD_NOTE_VERBOSITY */;
 
--- Dump completed on 2026-12-23 11:28:09
+-- Dump completed on 2026-12-23 15:17:18
