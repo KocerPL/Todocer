@@ -1,7 +1,9 @@
 import type { Pool, ResultSetHeader, RowDataPacket } from "mysql2/promise";
 import type { CreateTodoModel } from "../models/CreateTodoModel.mjs";
 import type { UpdateTodoModel } from "../models/UpdateTodoModel.mjs";
-import type { TodoModel } from "../models/TodoModel.mjs";
+import type { TodoModel } from "../models/Todo.model.mjs";
+import { TaskNotFoundError } from "../errors/TaskNotFoundError.mjs";
+import { todo } from "node:test";
 
 export class TodoRepository
 {
@@ -10,7 +12,7 @@ export class TodoRepository
     async createTodo(todoModel:CreateTodoModel):Promise<number>
     {
          const [result] =  await this.db.execute<ResultSetHeader>("INSERT INTO tasks (author_id,title,description,parent_task_id,created_at,deadline_at,completed_at) VALUES (?,?,?,?,NOW(),?,?)",
-            [todoModel.author_id,todoModel.title,todoModel.description?? null,todoModel.parentTaskId??null,todoModel.deadlineAt??null,todoModel.completedAt??null]
+            [todoModel.authorId,todoModel.title,todoModel.description?? null,todoModel.parentTaskId??null,todoModel.deadlineAt??null,todoModel.completedAt??null]
         );
         return result.insertId;
     }
@@ -18,7 +20,7 @@ export class TodoRepository
     {
         const [result] = await this.db.execute<ResultSetHeader>("DELETE FROM tasks WHERE id=?",[todoId]);
         if(result.affectedRows<1)
-            throw new Error("Cannot delete todo that doesn't exist!");
+            throw new TaskNotFoundError(todoId);
     }
     async updateTodo(todoId:number,todoModel:UpdateTodoModel)
     {
@@ -38,16 +40,16 @@ export class TodoRepository
             }
         );
         if(result.affectedRows<1)
-                throw new Error("Cannot updated todo !");
+            throw new TaskNotFoundError(todoId);
     }
     async tryGetTodoTree(todoId:number):Promise<TodoModel|undefined>
     {
         let todoModelsMap:Map<number,TodoModel>= new Map<number,TodoModel>();
-        const [result] = await this.db.execute<RowDataPacket[]>("CALL todocer.GetTaskTree(:task_id)",
+        const [result] = await this.db.execute<[RowDataPacket[],ResultSetHeader]>("CALL todocer.GetTaskTree(:task_id)",
             {
             task_id:todoId
         });
-        for(let row of result)
+        for(let row of result[0])
         {
             todoModelsMap.set(row!.id,{
                 id:row!.id,
@@ -71,12 +73,13 @@ export class TodoRepository
     async listUserTodoTrees(userId:number,limit:number,offset:number):Promise<TodoModel[]>
     {
         let todoModelsMap:Map<number,TodoModel>= new Map<number,TodoModel>();
-        const [result] = await this.db.execute<RowDataPacket[]>("CALL todocer.GetUserTaskTree(:user_id, :limit_count, :offset_count)",{
+        const [result] = await this.db.execute<[RowDataPacket[],ResultSetHeader]>("CALL todocer.GetUserTaskTree(:user_id, :limit_count, :offset_count)",{
             user_id:userId,
             limit_count:limit,
             offset_count:offset
         });
-        for(let row of result)
+        
+        for(let row of result[0])
         {
             todoModelsMap.set(row!.id,{
                 id:row!.id,
@@ -95,5 +98,31 @@ export class TodoRepository
                 todoModelsMap.get(todo.parentTaskId)?.childrens.push(todo);
         }
         return Array.from(todoModelsMap.values()).filter((todoModel) => todoModel.parentTaskId==null);
+    }
+    async hasTodo(todoId:number)
+    {
+         const [result] = await this.db.execute<RowDataPacket[]>("SELECT id FROM tasks WHERE id=:todo_id LIMIT 1",{
+            todo_id:todoId
+        });
+        if(result.length<1)
+            return false;
+        return true;
+    }
+    async isAuthorOfTodo(userId:number,todoId:number)
+    {
+        const [result] = await this.db.execute<RowDataPacket[]>("SELECT id FROM tasks WHERE id=:todo_id AND author_id=:user_id LIMIT 1",{
+            todo_id:todoId,
+            user_id:userId
+        });
+        if(result.length<1)
+            return false;
+        return true;
+    }
+    async getTodoAncestorsIds(todoId:number):Promise<number[]>
+    {
+        const [result] = await this.db.execute<[RowDataPacket[],ResultSetHeader]>("CALL todocer.GetTaskAncestorsIds(:todo_id)",{
+            todo_id:todoId
+        });
+        return result[0].map<number>((row)=>{return row!.id});
     }
 }

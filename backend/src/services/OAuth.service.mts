@@ -4,7 +4,7 @@ import type { Config } from "../config.mjs";
 import type { DexResponseDto } from "../dto/DexResponse.dto.mjs";
 import type { TokenService } from "./Token.service.mjs";
 import type { UserRepository } from "../repositories/User.repository.mjs";
-import type { UserModel } from "../models/User.model.mjs";
+import { userModelToUserDto, type UserModel } from "../models/User.model.mjs";
 import type { UserSessionRepository } from "../repositories/UserSession.repository.mjs";
 import type { UserSessionDto } from "../dto/UserSession.dto.mjs";
 
@@ -118,5 +118,20 @@ export class OAuthService
             userId:user.id
         });
         return {token:sessionToken,expiresAt};
+    }
+    async status(token:string)
+    {
+            const tokenHash = createHash("sha256")
+                .update(token)
+                .digest("hex");
+        
+                let suModel = await this.r_UserSessions.tryGetOpenSessionAndUserWithTokenHash(tokenHash);
+                if(suModel == undefined)
+                   return {status:"unauthenticated"};
+                const user = userModelToUserDto(suModel.user);
+               return {status:"authenticated",user:{
+                    id:user.id,
+                    username:user.username
+               }}
     }
 }

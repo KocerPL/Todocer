@@ -1,7 +1,8 @@
-import { Get, JsonController, QueryParam, Redirect, Res} from "routing-controllers";
+import { Get, JsonController, QueryParam, Redirect, Req, Res} from "routing-controllers";
 import type { OAuthService } from "../services/OAuth.service.mjs";
-import type {Response} from "express";
+import type {Response,Request} from "express";
 import type { Config } from "../config.mjs";
+import { createHash } from "crypto";
 
 @JsonController("/api/oauth")
 export class OAuthController
@@ -31,5 +32,14 @@ export class OAuthController
         })
         response.redirect(this.config.frontend.mainPageUrl);
         return response;
+    }
+    @Get("/status")
+    async status(@Req() request:Request)
+    {
+        const sessionToken:string|undefined = request.cookies?.todocer_token;
+        if(!sessionToken)
+            return {status:"unauthenticated"};
+        
+        return await this.s_oauth.status(sessionToken);
     }
 }

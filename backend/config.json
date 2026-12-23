@@ -17,5 +17,9 @@
     },
     "frontend":{
         "mainPageUrl":"http://localhost:5002/"
+    },
+    "todo":{
+        "defaultListLimit":20,
+        "maxListLimit":100
     }
 }

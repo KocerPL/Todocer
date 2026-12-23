@@ -15,8 +15,12 @@ export interface Config
         user:string,
         password:string,
         database:string
-    }
+    },
     frontend:{
         mainPageUrl:string
+    },
+    todo:{
+        defaultListLimit:number,
+        maxListLimit:number
     }
 }

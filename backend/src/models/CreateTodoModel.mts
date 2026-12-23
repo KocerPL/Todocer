@@ -1,10 +1,10 @@
 
 export interface CreateTodoModel
 {
-    author_id:number;
+    authorId:number;
     title:string;
-    description?:string;
-    parentTaskId?:number;
-    deadlineAt?:Date;
-    completedAt?:Date;
+    description?:string|undefined;
+    parentTaskId?:number|undefined;
+    deadlineAt?:Date|undefined;
+    completedAt?:Date|undefined;
 }
