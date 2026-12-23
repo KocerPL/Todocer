@@ -34,7 +34,7 @@ CREATE TABLE `oauth_login_transactions` (
   `completed_at` datetime DEFAULT NULL,
   PRIMARY KEY (`id`),
   UNIQUE KEY `oauth_login_transactions_unique` (`state_hash`)
-) ENGINE=InnoDB AUTO_INCREMENT=16 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_uca1400_ai_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=17 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_uca1400_ai_ci;
 SET character_set_client = @saved_cs_client;
 
 --
@@ -66,7 +66,7 @@ SET @saved_cs_client     = @@character_set_client;
 SET character_set_client = utf8mb4;
 CREATE TABLE `tasks` (
   `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
-  `author_id` bigint(20) unsigned DEFAULT NULL,
+  `author_id` bigint(20) unsigned NOT NULL,
   `title` varchar(30) NOT NULL,
   `description` text DEFAULT NULL,
   `parent_task_id` bigint(20) unsigned NOT NULL,
@@ -118,12 +118,52 @@ CREATE TABLE `users_sessions` (
   UNIQUE KEY `user_sessions_unique` (`token_hash`),
   KEY `user_sessions_users_FK` (`user_id`),
   CONSTRAINT `user_sessions_users_FK` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`)
-) ENGINE=InnoDB AUTO_INCREMENT=3 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_uca1400_ai_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=4 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_uca1400_ai_ci;
 SET character_set_client = @saved_cs_client;
 
 --
 -- Dumping routines for database 'todocer'
 --
+SET @saved_sql_mode       = @@sql_mode;
+SET sql_mode              = 'IGNORE_SPACE,STRICT_TRANS_TABLES,ERROR_FOR_DIVISION_BY_ZERO,NO_AUTO_CREATE_USER,NO_ENGINE_SUBSTITUTION';
+DROP PROCEDURE IF EXISTS `GetUserTaskTree`;
+SET @saved_cs_client      = @@character_set_client;
+SET @saved_cs_results     = @@character_set_results;
+SET @saved_col_connection = @@collation_connection;
+SET character_set_client  = utf8mb4;
+SET character_set_results = utf8mb4;
+SET collation_connection  = utf8mb4_uca1400_ai_ci;
+DELIMITER ;;
+CREATE DEFINER=`todocer`@`%` PROCEDURE `GetUserTaskTree`(IN user_id BIGINT UNSIGNED,IN limit_count BIGINT UNSIGNED, IN offset_count BIGINT UNSIGNED)
+BEGIN
+	IF limit_count IS NULL OR limit_count <=0 THEN
+		SIGNAL SQLSTATE '45000'
+			SET MESSAGE_TEXT = 'Limit count is null or less than zero!';
+	END IF;
+	IF offset_count IS NULL OR offset_count <=0 THEN
+		SIGNAL SQLSTATE '45000'
+			SET MESSAGE_TEXT = 'Offset count is null or less than zero!';
+	END IF;
+	WITH RECURSIVE task_tree AS (
+		(SELECT t.id, t.parent_task_id, t.title,t.description,t.created_at,t.deadline_at,t.completed_at, 0 AS t_depth
+		FROM tasks t  WHERE t.parent_task_id IS NULL AND t.author_id=user_id
+		ORDER BY CASE WHEN t.completed_at IS NULL THEN 0 ELSE 1 END,
+			t.id
+		LIMIT limit_count OFFSET offset_count
+		)
+		UNION ALL
+		
+		SELECT t.id, t.parent_task_id, t.title,t.description,t.created_at,t.deadline_at,t.completed_at,tt.t_depth+1
+		FROM tasks t INNER JOIN task_tree tt ON t.parent_task_id = tt.id
+	)
+	SELECT * FROM task_tree;
+END
+;;
+DELIMITER ;
+SET sql_mode              = @saved_sql_mode;
+SET character_set_client  = @saved_cs_client;
+SET character_set_results = @saved_cs_results;
+SET collation_connection  = @saved_col_connection;
 SET TIME_ZONE=@OLD_TIME_ZONE;
 
 SET SQL_MODE=@OLD_SQL_MODE;
@@ -134,4 +174,4 @@ SET CHARACTER_SET_RESULTS=@OLD_CHARACTER_SET_RESULTS;
 SET COLLATION_CONNECTION=@OLD_COLLATION_CONNECTION;
 /*M!100616 SET NOTE_VERBOSITY=@OLD_NOTE_VERBOSITY */;
 
--- Dump completed on 2026-12-21 22:06:49
+-- Dump completed on 2026-12-23 11:28:09
