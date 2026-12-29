@@ -18,7 +18,7 @@ export async function getTodoList(limit?:number,offset?:number):Promise<TodoDto[
     if(!response.ok)
     {
         console.error(response);
-        throw new Error(`Fetch failed with status code ${response.status}`)
+        throw new Error(`Fetch failed with status code ${response.status}`,{cause:{statusCode:response.status}})
     }
     let rJson = await response.json();
     let todoDtos = [];
@@ -41,7 +41,7 @@ export async function createTodo(createTodoDto:CreateTodoDto):Promise<TodoDto>
     if(!response.ok)
     {
         console.error(response);
-        throw new Error(`POST failed with status code ${response.status}`)
+        throw new Error(`POST failed with status code ${response.status}`,{cause:{statusCode:response.status}})
     }
     let rJson:number = await response.json();
     return {
@@ -67,7 +67,7 @@ export async function updateTodo(todoId:number,updateTodoDto:UpdateTodoDto):Prom
     if(!response.ok)
     {
         console.error(response);
-        throw new Error(`PATCH failed with status code ${response.status}`)
+        throw new Error(`PATCH failed with status code ${response.status}`,{cause:{statusCode:response.status}})
     }
     return updateTodoDto;
 }
@@ -77,7 +77,7 @@ export async function getTodo(todoId:number):Promise<TodoDto>
     if(!response.ok)
     {
         console.error(response);
-        throw new Error(`Fetch failed with status code ${response.status}`)
+        throw new Error(`Fetch failed with status code ${response.status}`,{cause:{statusCode:response.status}})
     }
     let rJson = await response.json();
     return fromSnakeCaseTodoDto(rJson);
@@ -90,7 +90,7 @@ export async function deleteTodo(todoId:number):Promise<void>
     if(!response.ok)
     {
         console.error(response);
-        throw new Error(`DELETE failed with status code ${response.status}`)
+        throw new Error(`DELETE failed with status code ${response.status}`,{cause:{statusCode:response.status}})
     }
     return;
 }
