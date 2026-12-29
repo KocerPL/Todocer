@@ -1,5 +1,5 @@
 import type { NextFunction } from "express";
-import { Middleware, type ExpressErrorMiddlewareInterface } from "routing-controllers";
+import { Middleware, UnauthorizedError, type ExpressErrorMiddlewareInterface } from "routing-controllers";
 import type {Response} from "express";
 import { AppError } from "../errors/AppError.mjs";
 
@@ -17,11 +17,17 @@ export class ErrorHandler implements ExpressErrorMiddlewareInterface {
             next(error);
             return;
         }
+
         if(error instanceof AppError)
         {
             response.status(error.statusCode).json({
                 message: error.message
             });
+            return;
+        }
+        if(error instanceof UnauthorizedError)
+        {
+            response.status(401).json({message:"Unauthorized!"});
             return;
         }
         console.error(error);

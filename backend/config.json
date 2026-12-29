@@ -16,7 +16,7 @@
         "database":"todocer"
     },
     "frontend":{
-        "mainPageUrl":"http://localhost:5002/"
+        "mainPageUrl":"http://localhost:5173"
     },
     "todo":{
         "defaultListLimit":20,

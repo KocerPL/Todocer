@@ -2,18 +2,17 @@ import { getApiUrl } from "../config/config";
 import { createTodoDtoToSnakeCase, type CreateTodoDto } from "../dtos/CreateTodo.dto.mts";
 import { fromSnakeCaseTodoDto, type TodoDto } from "../dtos/Todo.dto";
 import { updateTodoDtoToSnakeCase, type UpdateTodoDto } from "../dtos/UpdateTodo.dto.mts";
+import { getCurrentUser } from "./current.service";
 
 export async function getTodoList(limit?:number,offset?:number):Promise<TodoDto[]>
 {
-    const response = await fetch(`${getApiUrl()}/todo`,{
-        headers:{
-            "Content-Type": "application/json",
-            "Accept":"application/json"
-        },
-        body:JSON.stringify({
-            limit,
-            offset
-        })
+    const params =new URLSearchParams();
+    if(limit!==undefined)
+        params.append("limit",limit.toString());
+    if(offset!==undefined)
+        params.append("offset",offset.toString());
+    const response = await fetch(`${getApiUrl()}/todo?${params.toString()}`,{
+        credentials: "include"
     });
     if(!response.ok)
     {
@@ -48,7 +47,7 @@ export async function createTodo(createTodoDto:CreateTodoDto):Promise<TodoDto>
         id:rJson,
         title:createTodoDto.title,
         description:createTodoDto.description,
-        authorId:0, //TODO !!!!
+        authorId:(await getCurrentUser()).id,
         childrens:[],
         createdAt:new Date(),
         deadlineAt:createTodoDto.deadlineAt,

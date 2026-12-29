@@ -26,6 +26,7 @@ export class OAuthController
         let session = await this.s_oauth.callback(code,state);
         response.cookie("todocer_token",session.token,{
             httpOnly: true,
+            secure:false,
             sameSite:"lax",
             path: "/",
             expires:session.expiresAt

@@ -27,7 +27,10 @@ const r_Todo:TodoRepository =new TodoRepository(db);
 const s_Token:TokenService = new TokenService(config);
 const s_OAuth:OAuthService = new OAuthService(r_OAuth,r_Users,r_UserSessions,s_Token,config);
 const s_Todo:TodoService = new TodoService(r_Todo,config);
-
+export function getConfig()
+{
+    return config;
+}
 export const authorizationChecker:AuthorizationChecker = createAuthorizationChecker(r_UserSessions);
 useContainer({
     get<T>(someClass: new (...args:any[])=>T):T {
