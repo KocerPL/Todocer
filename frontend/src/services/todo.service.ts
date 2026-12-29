@@ -1,0 +1,96 @@
+import { getApiUrl } from "../config/config";
+import { createTodoDtoToSnakeCase, type CreateTodoDto } from "../dtos/CreateTodo.dto.mts";
+import { fromSnakeCaseTodoDto, type TodoDto } from "../dtos/Todo.dto";
+import { updateTodoDtoToSnakeCase, type UpdateTodoDto } from "../dtos/UpdateTodo.dto.mts";
+
+export async function getTodoList(limit?:number,offset?:number):Promise<TodoDto[]>
+{
+    const response = await fetch(`${getApiUrl()}/todo`,{
+        headers:{
+            "Content-Type": "application/json",
+            "Accept":"application/json"
+        },
+        body:JSON.stringify({
+            limit,
+            offset
+        })
+    });
+    if(!response.ok)
+    {
+        console.error(response);
+        throw new Error(`Fetch failed with status code ${response.status}`)
+    }
+    let rJson = await response.json();
+    let todoDtos = [];
+    for(let todoDto of rJson)
+    {
+        todoDtos.push(fromSnakeCaseTodoDto(todoDto));
+    }
+    return todoDtos;
+}
+export async function createTodo(createTodoDto:CreateTodoDto):Promise<TodoDto>
+{
+    const response = await fetch(`${getApiUrl()}/todo`,{
+        method:"POST",
+        headers:{
+            "Content-Type": "application/json",
+            "Accept":"application/json"
+        },
+        body:JSON.stringify(createTodoDtoToSnakeCase(createTodoDto))
+    });
+    if(!response.ok)
+    {
+        console.error(response);
+        throw new Error(`POST failed with status code ${response.status}`)
+    }
+    let rJson:number = await response.json();
+    return {
+        id:rJson,
+        title:createTodoDto.title,
+        description:createTodoDto.description,
+        authorId:0, //TODO !!!!
+        childrens:[],
+        createdAt:new Date(),
+        deadlineAt:createTodoDto.deadlineAt,
+        completedAt:createTodoDto.completedAt
+    }
+}
+export async function updateTodo(todoId:number,updateTodoDto:UpdateTodoDto):Promise<UpdateTodoDto>
+{
+    const response = await fetch(`${getApiUrl()}/todo/${todoId}`,{
+        method:"PATCH",
+        headers:{
+            "Content-Type": "application/json"
+        },
+        body:JSON.stringify(updateTodoDtoToSnakeCase(updateTodoDto))
+    });
+    if(!response.ok)
+    {
+        console.error(response);
+        throw new Error(`PATCH failed with status code ${response.status}`)
+    }
+    return updateTodoDto;
+}
+export async function getTodo(todoId:number):Promise<TodoDto>
+{
+    const response = await fetch(`${getApiUrl()}/todo/${todoId}`);
+    if(!response.ok)
+    {
+        console.error(response);
+        throw new Error(`Fetch failed with status code ${response.status}`)
+    }
+    let rJson = await response.json();
+    return fromSnakeCaseTodoDto(rJson);
+}
+export async function deleteTodo(todoId:number):Promise<void>
+{
+     const response = await fetch(`${getApiUrl()}/todo/${todoId}`,{
+        method:"DELETE",
+    });
+    if(!response.ok)
+    {
+        console.error(response);
+        throw new Error(`DELETE failed with status code ${response.status}`)
+    }
+    return;
+}
