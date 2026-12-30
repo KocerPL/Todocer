@@ -7,7 +7,9 @@ export async function getCurrentUser():Promise<UserDto>
 {
     if(cachedUser!=undefined)
         return cachedUser;
-    const response = await fetch(getApiUrl()+"/current/user");
+    const response = await fetch(getApiUrl()+"/current/user",{
+        credentials: "include",
+    });
     if(!response.ok)
     {
         console.error(response);

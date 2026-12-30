@@ -1,23 +1,42 @@
 import type { TodoDto } from "../dtos/Todo.dto";
 import {Plus} from "lucide-react";
+import AddRootTodoForm from "./AddRootTodoForm";
+import { useEffect, useRef } from "react";
 interface TodoNavProps
 {
-    todoList:TodoDto[]
+    todoList:TodoDto[],
+    onRootTodoAddSuccesful?:(todoDto:TodoDto)=>void
 }
-export default function TodoNav({todoList}:TodoNavProps)
+export default function TodoNav({todoList,onRootTodoAddSuccesful=()=>{}}:TodoNavProps)
 {
+    const addRootTodoDialog = useRef<HTMLDialogElement>(null);
+    const addRootTodoButton = useRef<HTMLButtonElement>(null);
+    useEffect(()=>{
+        addRootTodoButton.current?.addEventListener("click",()=>{
+            addRootTodoDialog.current?.showModal();
+        });
+    },[]);
+    function onRootTodoAddSuccesfulInner(todoDto:TodoDto)
+    {
+        addRootTodoDialog.current?.close();
+        onRootTodoAddSuccesful(todoDto);
+    }
     return (
+        
         <div className="flex flex-col gap-3 h-full">
-            <nav className="grow-1 flex p-2 gap-2">
+            <dialog ref={addRootTodoDialog} className="m-auto p-4 rounded-xl">
+                <AddRootTodoForm onCancelClick={()=>{ addRootTodoDialog.current?.close()}} onAddSuccesful={onRootTodoAddSuccesfulInner}/>
+            </dialog>
+            <nav className="grow-1 flex p-2 gap-2 flex-col scroll-y-auto">
             {
                 todoList.length<1?(<div className="w-0 min-w-full p-3">Nie ma żadnych zadań do wykonania, wakacje :)</div>):""
             }
             {todoList.map(todo=>(
-                <button key={todo.id} className="text-center h-min bg-gray-200 w-full rounded-lg p-1 hover:bg-green-200 hover:cursor-pointer">#{todo.title}</button>
+                <button key={todo.id} className="text-center h-min bg-gray-200 w-full rounded-lg p-1 hover:bg-green-200 hover:cursor-pointer flex flex-row justify-between px-3"><div>#{todo.title}</div> <input type="checkbox" checked={todo.completedAt!=undefined}/></button>
             ))}
             </nav>
             <div className="p-3">
-                <button className="bg-green-300 hover:bg-green-400 hover:cursor-pointer rounded-lg p-2 flex flex-row transition duration-300"><Plus className="inline"/> Dodaj TODO</button>
+                <button ref={addRootTodoButton} className="bg-green-500 hover:bg-green-400 hover:cursor-pointer rounded-lg p-2 flex flex-row transition duration-300"><Plus className="inline"/> Dodaj TODO</button>
             </div>
         </div>
     )

@@ -30,6 +30,7 @@ export async function getTodoList(limit?:number,offset?:number):Promise<TodoDto[
 export async function createTodo(createTodoDto:CreateTodoDto):Promise<TodoDto>
 {
     const response = await fetch(`${getApiUrl()}/todo`,{
+         credentials: "include",
         method:"POST",
         headers:{
             "Content-Type": "application/json",
