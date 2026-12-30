@@ -59,8 +59,8 @@ export default function LoadingBoundary({children,loading=false}:LoadingBoundary
                 }
     },[]);
     return (
-    <div className="relative h-full w-full" aria-busy={loading}>
-        <div className={` inset-0 absolute z-200 p-4 ${loading?"block":"hidden"}`}>
+    <div className="relative h-full w-full " aria-busy={loading}>
+        <div className={`bg-gray-400/50 inset-0 absolute z-200 p-4 ${loading?"block":"hidden"}`}>
             <div className="rounded-xl bg-green-500 flex justify-center items-center w-full h-full">
                 <div className="text-xl flex justify-center items-center flex-col text-center text-white">
                     <main className="rounded-xl position-absolute inset-0 bg-green-500 width-9/10 height-9/10 m-auto text-white flex text-center flex-col items-center justify-center text-xl">

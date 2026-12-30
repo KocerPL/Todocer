@@ -1,4 +1,4 @@
-import { Route, Routes } from 'react-router-dom'
+import { Navigate, Route, Routes } from 'react-router-dom'
 import MainView from "./pages/MainView";
 
 function App() {
@@ -6,7 +6,8 @@ function App() {
   return (
     <>
       <Routes>
-        <Route path="/" element={<MainView/>}/>
+        <Route path="/:todoId" element={<MainView/>}/>
+        <Route path="/" element ={<Navigate to="/unknown" replace/>}/>
       </Routes>
     </>
   )

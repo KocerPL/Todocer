@@ -4,6 +4,7 @@ import type { TodoService } from "../services/Todo.service.mjs";
 import type { AuthorizedRequest } from "../utils/AuthorizedRequest.mjs";
 import type { GetTodoTreesDto } from "../dto/GetTodoTrees.dto.mjs";
 import type { UpdateTodoDto } from "../dto/UpdateTodo.dto.mjs";
+import { todoDtoToSnakeCase } from "../dto/Todo.dto.mjs";
 
 @JsonController("/api/todo")
 export class TodoController
@@ -18,7 +19,7 @@ export class TodoController
     {
         if(req.user?.id == undefined)
             throw new Error("User id error!");
-        return await this.s_todo.getUserTodoTrees(req.user?.id,dto);
+        return (await this.s_todo.getUserTodoTrees(req.user?.id,dto)).map((todoDto)=>{return todoDtoToSnakeCase(todoDto)});
     }
     @Post()
     @Authorized()
@@ -34,7 +35,7 @@ export class TodoController
     {
         if(req.user?.id == undefined)
             throw new Error("User id error!");
-        return await this.s_todo.getTodoTree(req.user.id,todoId);
+        return todoDtoToSnakeCase(await this.s_todo.getTodoTree(req.user.id,todoId));
     }
     @Patch("/:todo_id")
     @Authorized()

@@ -59,6 +59,7 @@ export async function updateTodo(todoId:number,updateTodoDto:UpdateTodoDto):Prom
 {
     const response = await fetch(`${getApiUrl()}/todo/${todoId}`,{
         method:"PATCH",
+        credentials: "include",
         headers:{
             "Content-Type": "application/json"
         },
@@ -73,7 +74,9 @@ export async function updateTodo(todoId:number,updateTodoDto:UpdateTodoDto):Prom
 }
 export async function getTodo(todoId:number):Promise<TodoDto>
 {
-    const response = await fetch(`${getApiUrl()}/todo/${todoId}`);
+    const response = await fetch(`${getApiUrl()}/todo/${todoId}`,{
+        credentials: "include"
+    });
     if(!response.ok)
     {
         console.error(response);
@@ -85,6 +88,7 @@ export async function getTodo(todoId:number):Promise<TodoDto>
 export async function deleteTodo(todoId:number):Promise<void>
 {
      const response = await fetch(`${getApiUrl()}/todo/${todoId}`,{
+        credentials: "include",
         method:"DELETE",
     });
     if(!response.ok)
