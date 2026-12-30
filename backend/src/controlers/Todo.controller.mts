@@ -46,11 +46,13 @@ export class TodoController
         return await this.s_todo.updateTodo(req.user.id,todoId,fromSnakeCaseUpdateTodoDto(updateTodoDto));
     }
     @Delete("/:todo_id")
+    @Authorized()
     async deleteTodo(@Req() req:AuthorizedRequest, @Param("todo_id") todoId: number)
     {
         if(req.user?.id == undefined)
             throw new Error("User id error!");
         await this.s_todo.deleteTodo(req.user.id,todoId);
+        return "removed";
     }
 
 

@@ -1,8 +1,8 @@
 export interface UpdateTodoModel
 {
-    title?:string;
-    description?:string|null;
-    parentTaskId?:number|null;
-    deadlineAt?:Date|null;
-    completedAt?:Date|null;
+    title?:string|undefined;
+    description?:string|null|undefined;
+    parentTaskId?:number|null|undefined;
+    deadlineAt?:Date|null|undefined;
+    completedAt?:Date|null|undefined;
 }

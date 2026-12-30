@@ -4,6 +4,7 @@ import type { UpdateTodoModel } from "../models/UpdateTodoModel.mjs";
 import type { TodoModel } from "../models/Todo.model.mjs";
 import { TaskNotFoundError } from "../errors/TaskNotFoundError.mjs";
 import { todo } from "node:test";
+import { formatDateTimeForMySql } from "../utils/utils.mjs";
 
 export class TodoRepository
 {
@@ -12,7 +13,7 @@ export class TodoRepository
     async createTodo(todoModel:CreateTodoModel):Promise<number>
     {
          const [result] =  await this.db.execute<ResultSetHeader>("INSERT INTO tasks (author_id,title,description,parent_task_id,created_at,deadline_at,completed_at) VALUES (?,?,?,?,NOW(),?,?)",
-            [todoModel.authorId,todoModel.title,todoModel.description?? null,todoModel.parentTaskId??null,todoModel.deadlineAt??null,todoModel.completedAt??null]
+            [todoModel.authorId,todoModel.title,todoModel.description?? null,todoModel.parentTaskId??null,todoModel.deadlineAt==null?null:formatDateTimeForMySql(todoModel.deadlineAt),todoModel.completedAt==null?null: formatDateTimeForMySql(todoModel.completedAt)]
         );
         return result.insertId;
     }
@@ -35,8 +36,8 @@ export class TodoRepository
                 title:todoModel.title??null,
                 parent_task_id:todoModel.parentTaskId??null,
                 description:todoModel.description??null,
-                deadline_at:todoModel.deadlineAt??null,
-                completed_at:todoModel.completedAt??null
+                deadline_at:todoModel.deadlineAt==null?null:formatDateTimeForMySql(todoModel.deadlineAt),
+                completed_at:todoModel.completedAt==null?null:formatDateTimeForMySql(todoModel.completedAt)
             }
         );
         if(result.affectedRows<1)
@@ -67,7 +68,7 @@ export class TodoRepository
             if(todo.parentTaskId !=null)
                 todoModelsMap.get(todo.parentTaskId)?.childrens.push(todo);
         }
-        let todo = Array.from(todoModelsMap.values()).filter((todoModel) => todoModel.parentTaskId==null)[0];
+        let todo = Array.from(todoModelsMap.values()).filter((todoModel) => todoModel.id==todoId)[0];
         return todo;
     }
     async listUserTodoTrees(userId:number,limit:number,offset:number):Promise<TodoModel[]>

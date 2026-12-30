@@ -30,10 +30,13 @@ export default function MainView()
             setTodoNavLoading(false);
 
             if(todoId==undefined || Number.isNaN(Number.parseInt(todoId)))
+            {
+                setTodoDetailsLoading(false);
                 return;
-            let todoIdInt = Number.parseInt(todoId);
-              setSelectedTodo(todoList.find((todoDto)=>todoDto.id == todoIdInt));
-              if(selectedTodo ==undefined)
+            }
+                let todoIdInt = Number.parseInt(todoId);
+                let foundTodo = todoList.find((todoDto)=>todoDto.id == todoIdInt);
+              if(foundTodo ==undefined)
               {
                 try{
                     setSelectedTodo(await getTodo(todoIdInt));
@@ -44,10 +47,61 @@ export default function MainView()
                 }
                 
               }
-              console.log("loaded!");
+              else
+              {
+                setSelectedTodo(foundTodo);
+              }
               setTodoDetailsLoading(false);
         })();
     },[todoId]);
+    function onSubTodoAddSuccesful(todoDto:TodoDto,idPath:number[])
+    {
+        let workingTodoTree =todoList;
+        if(idPath.length<1)
+            return;
+        let currentTodoDto=workingTodoTree.find((todoDto)=>todoDto.id==idPath[0]);
+        let i=1;
+        while(true)
+        {
+            if(i >= idPath.length)
+            {
+                currentTodoDto?.childrens.push(todoDto);
+                break;
+            }
+            currentTodoDto = currentTodoDto?.childrens.find((td)=>td.id==idPath[i]);
+            i++;
+        }
+        console.log("UPDATING!");
+        console.log(workingTodoTree);
+        setTodoList(workingTodoTree);
+        if(selectedTodo!=undefined)
+            setSelectedTodo(workingTodoTree.find((td)=>td.id==selectedTodo.id))
+    }
+    function onSubTodoRemoveSuccesful(idPath:number[])
+    {
+        let workingTodoTree =todoList;
+        if(idPath.length<1)
+            return;
+        let currentTodoDto=workingTodoTree.find((todoDto)=>todoDto.id==idPath[0]);
+        let i=1;
+        while(true)
+        {
+            if(i >= idPath.length-1)
+            {
+                if(currentTodoDto?.childrens==undefined) 
+                    break;
+                currentTodoDto.childrens = currentTodoDto.childrens.filter((td)=>{td.id!=idPath.at(-1)});
+                break;
+            }
+            currentTodoDto = currentTodoDto?.childrens.find((td)=>td.id==idPath[i]);
+            i++;
+        }
+        console.log("UPDATING!");
+        console.log(workingTodoTree);
+        setTodoList(workingTodoTree);
+        if(selectedTodo!=undefined)
+            setSelectedTodo(workingTodoTree.find((td)=>td.id==selectedTodo.id))
+    }
     function onRootTodoAddSuccesful(todoDto:TodoDto)
     {
         setTodoList(todoList.concat([todoDto]));
@@ -73,7 +127,7 @@ export default function MainView()
                     </ErrorBoundary>
                 </div>
             </div>
-            <div className="grow-1">
+            <div className="grow-1 overflow-y-auto h-full">
                 <ErrorBoundary error={todoDetailsError}>
                     <LoadingBoundary loading={todoDetailsLoading}>
                     { 
@@ -85,7 +139,7 @@ export default function MainView()
                         </div>
                         :
                         
-                        <TodoDetails todo={selectedTodo} depth={0}/>
+                        <TodoDetails todo={selectedTodo} depth={0} onSubTodoAddSuccesful={onSubTodoAddSuccesful} onSubTodoRemovalSucceful={onSubTodoRemoveSuccesful}/>
                            
                     }
                     </LoadingBoundary >

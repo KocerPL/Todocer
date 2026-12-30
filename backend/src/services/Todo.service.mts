@@ -65,7 +65,7 @@ export class TodoService
             throw new NotTaskAuthorError(todoId);
         const todo = await this.r_todo.tryGetTodoTree(todoId);
         if(todo==undefined)
-            throw new Error("There is no todo with this id!");
+            throw new TaskNotFoundError(todoId);
         return this.recurseTodo(todo); 
     }
     async deleteTodo(userId:number,todoId:number):Promise<void>
