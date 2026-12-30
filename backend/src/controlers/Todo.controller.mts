@@ -43,7 +43,8 @@ export class TodoController
     {
         if(req.user?.id == undefined)
             throw new Error("User id error!");
-        return await this.s_todo.updateTodo(req.user.id,todoId,fromSnakeCaseUpdateTodoDto(updateTodoDto));
+        await this.s_todo.updateTodo(req.user.id,todoId,fromSnakeCaseUpdateTodoDto(updateTodoDto));
+        return "updated";
     }
     @Delete("/:todo_id")
     @Authorized()

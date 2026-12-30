@@ -57,6 +57,8 @@ export async function createTodo(createTodoDto:CreateTodoDto):Promise<TodoDto>
 }
 export async function updateTodo(todoId:number,updateTodoDto:UpdateTodoDto):Promise<UpdateTodoDto>
 {
+    console.log(updateTodoDtoToSnakeCase(updateTodoDto));
+    console.log(JSON.stringify(updateTodoDtoToSnakeCase(updateTodoDto)))
     const response = await fetch(`${getApiUrl()}/todo/${todoId}`,{
         method:"PATCH",
         credentials: "include",

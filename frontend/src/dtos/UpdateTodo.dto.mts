@@ -6,13 +6,14 @@ export interface UpdateTodoDto
     deadlineAt?:Date|null;
     completedAt?:Date|null;
 }
-export async function updateTodoDtoToSnakeCase(updateTodoDto:UpdateTodoDto)
+export function updateTodoDtoToSnakeCase(updateTodoDto:UpdateTodoDto)
 {
+    console.log(updateTodoDto);
     return {
         title:updateTodoDto.title,
         description:updateTodoDto.description,
         parent_task_id:updateTodoDto.parentTaskId,
-        deadline_at:updateTodoDto.deadlineAt,
-        completed_at:updateTodoDto.completedAt
+        deadline_at:updateTodoDto.deadlineAt===undefined ? undefined :updateTodoDto.completedAt?.toISOString()??null,
+        completed_at:updateTodoDto.completedAt ===undefined ? undefined : updateTodoDto.completedAt?.toISOString()??null
     }
 }

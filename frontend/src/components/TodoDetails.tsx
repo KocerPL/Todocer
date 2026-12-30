@@ -1,9 +1,11 @@
 import { useEffect, useRef } from "react";
 import type { TodoDto } from "../dtos/Todo.dto";
 import AddSubTodoForm from "./AddSubTodoForm";
-import { LucidePen, LucideTrash, Search } from "lucide-react";
+import { LucideCheck, LucideEraser, LucidePen, LucideTrash, LucideX, Search } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import RemoveTodoForm from "./RemoveTodoForm";
+import type { UpdateTodoDto } from "../dtos/UpdateTodo.dto.mts";
+import { updateTodo } from "../services/todo.service";
 
 interface TodoDetailsProps 
 {
@@ -11,8 +13,9 @@ interface TodoDetailsProps
     depth:number,
     onSubTodoAddSuccesful?:(todoDto:TodoDto,idPath:number[])=>void
     onSubTodoRemovalSucceful?:(idPath:number[])=>void
+    onSubTodoUpdateSuccesful?:(idPath:number[],newTodoDto:TodoDto)=>void
 }
-export default function TodoDetails({todo,depth,onSubTodoAddSuccesful=()=>{},onSubTodoRemovalSucceful=()=>{}}:TodoDetailsProps)
+export default function TodoDetails({todo,depth,onSubTodoAddSuccesful=()=>{},onSubTodoRemovalSucceful=()=>{},onSubTodoUpdateSuccesful=()=>{}}:TodoDetailsProps)
 {
     const navigate = useNavigate();
     const addSubTodoDialog = useRef<HTMLDialogElement>(null);
@@ -54,6 +57,43 @@ export default function TodoDetails({todo,depth,onSubTodoAddSuccesful=()=>{},onS
     {
         onSubTodoRemovalSucceful([todo.id].concat(idPath));
     }
+    function onSubTodoUpdateSuccesfulInSubTodo(idPath:number[],newTodoDto:TodoDto)
+    {
+        onSubTodoUpdateSuccesful([todo.id].concat(idPath),newTodoDto);
+    }
+    async function onDoneClick()
+    {
+        let time = new Date();
+        let updateTodoDto:UpdateTodoDto = {
+            completedAt: time
+        };
+        try{
+         await updateTodo(todo.id,updateTodoDto)
+         let newTodoDto = todo;
+         newTodoDto.completedAt = time;
+         onSubTodoUpdateSuccesful([todo.id],newTodoDto);
+        }
+        catch(error)
+        {
+            alert("There was an error!");
+        }
+    }
+    async function onCancelDoneClick()
+    {
+         let updateTodoDto:UpdateTodoDto = {
+            completedAt: null
+        };
+        try{
+         await updateTodo(todo.id,updateTodoDto)
+         let newTodoDto = todo;
+         newTodoDto.completedAt = undefined;
+         onSubTodoUpdateSuccesful([todo.id],newTodoDto);
+        }
+        catch(error)
+        {
+            alert("There was an error!");
+        }
+    }
     useEffect(()=>{
 
     },[todo]);
@@ -66,12 +106,21 @@ export default function TodoDetails({todo,depth,onSubTodoAddSuccesful=()=>{},onS
             <dialog ref={removeDialog} className="m-auto p-4 rounded-xl">
                 <RemoveTodoForm todo={todo} onCancel={()=>{removeDialog.current?.close()}} onRemoveSuccesful={onRemoveSuccesfulUsingDialog}/>
             </dialog>
-            <div className={`${titleTextSize} flex flex-row items-center gap-2 font-bold`}><input type="checkbox" defaultChecked={todo.completedAt!=undefined} className="h-full aspect-square hover:cursor-pointer"/> TODO: {todo.title}</div>
+            <div className={`${titleTextSize} flex flex-row items-center gap-2 font-bold`}>
+                <input type="checkbox" checked={todo.completedAt!=undefined} className="h-full aspect-square"/> 
+                #{todo.id} - {todo.title}
+            </div>
                 <div className="pl-5 flex flex-col py-1">
                     <div className="flex flex-row gap-1">
                         <button className="bg-blue-500 rounded-lg p-1 hover:bg-blue-400 hover:cursor-pointer" onClick={()=>{navigate(`/${todo.id}`)}} title="Wyświetl todo w nowej karcie"><Search size={24-depth} className="text-white"/></button>
-                        <button className="bg-yellow-500 rounded-lg p-1 hover:bg-yellow-400 hover:cursor-pointer"><LucidePen size={24-depth}/> </button>
-                        <button className="bg-red-500 rounded-lg p-1 hover:bg-red-400 hover:cursor-pointer" onClick={onRemoveClick}><LucideTrash size={24-depth}/></button>
+                        <button className="bg-yellow-500 rounded-lg p-1 hover:bg-yellow-400 hover:cursor-pointer" title="Edytuj"><LucidePen size={24-depth}/> </button>
+                        <button className="bg-red-500 rounded-lg p-1 hover:bg-red-400 hover:cursor-pointer" onClick={onRemoveClick} title="Usuń"><LucideTrash size={24-depth}/></button>
+                        {
+                            todo.completedAt==undefined?
+                            <button className="bg-green-500 rounded-lg p-1 hover:bg-green-400 hover:cursor-pointer" onClick={onDoneClick} title="Oznacz jako ukończony"><LucideCheck size={24-depth}/></button>
+                            :
+                            <button className="bg-gray-200 rounded-lg p-1 hover:bg-gray-100 hover:cursor-pointer" onClick={onCancelDoneClick} title="Anuluj wykonanie"><LucideX size={24-depth}/></button>
+                        }
                     </div>
                         
                     <div  className={`${descriptionTextSize}`}>Opis: {todo.description?todo.description:"Brak opisu!"}</div>
@@ -87,7 +136,7 @@ export default function TodoDetails({todo,depth,onSubTodoAddSuccesful=()=>{},onS
                                 "Brak podzadań!":
                                 <div>
                                     {todo.childrens.map((todoDto)=>(
-                                        <TodoDetails todo={todoDto} depth={depth+1} key={todoDto.id} onSubTodoAddSuccesful={onSubTodoAddSuccesfulInSubTodo} onSubTodoRemovalSucceful={onSubTodoRemoveSuccesfulInSubTodo}/>
+                                        <TodoDetails todo={todoDto} depth={depth+1} key={todoDto.id} onSubTodoAddSuccesful={onSubTodoAddSuccesfulInSubTodo} onSubTodoRemovalSucceful={onSubTodoRemoveSuccesfulInSubTodo} onSubTodoUpdateSuccesful={onSubTodoUpdateSuccesfulInSubTodo}/>
                                     ))}
                                 </div>
                             }

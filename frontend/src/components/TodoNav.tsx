@@ -35,7 +35,7 @@ export default function TodoNav({todoList,onRootTodoAddSuccesful=()=>{},selected
                 todoList.length<1?(<div className="w-0 min-w-full p-3">Nie ma żadnych zadań do wykonania, wakacje :)</div>):""
             }
             {todoList.map(todo=>(
-                <button key={todo.id} onClick={()=>{navigate(`/${todo.id}`)}} className={`text-center h-min  w-full rounded-lg p-1  flex flex-row justify-between px-3 ${selectedTodoId==todo.id?"bg-white hover:bg-white hover:cursor-default":"bg-gray-200 hover:bg-green-200 hover:cursor-pointer"}`}><div>#{todo.title}</div> <input type="checkbox" checked={todo.completedAt!=undefined}/></button>
+                <button key={todo.id} onClick={()=>{navigate(`/${todo.id}`)}} className={`text-center h-min  w-full rounded-lg p-1 px-2  flex flex-row justify-between gap-2 px-3 ${selectedTodoId==todo.id?"bg-white hover:bg-white hover:cursor-default":"bg-gray-200 hover:bg-green-200 hover:cursor-pointer"}`}><div>#{todo.id} - {todo.title}</div> <input type="checkbox" checked={todo.completedAt!=undefined}/></button>
             ))}
             </nav>
             <div className="p-3">

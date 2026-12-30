@@ -102,6 +102,41 @@ export default function MainView()
         if(selectedTodo!=undefined)
             setSelectedTodo(workingTodoTree.find((td)=>td.id==selectedTodo.id))
     }
+    function onSubTodoUpdateSuccesful(idPath:number[],newTodoDto:TodoDto)
+    {
+        let workingTodoTree:TodoDto[] = JSON.parse(JSON.stringify(todoList));
+        if(idPath.length<1)
+            return;
+        if(idPath.length<2)
+        {
+                let index = workingTodoTree.findIndex((td)=>{td.id==idPath[0]});
+                workingTodoTree[index] = newTodoDto;
+                console.log(workingTodoTree[index]);
+        }
+        else
+        {
+            let currentTodoDto=workingTodoTree.find((todoDto)=>todoDto.id==idPath[0]);
+            let i=1;
+            while(true)
+            {
+                if(i >= idPath.length-1)
+                {
+                    if(currentTodoDto?.childrens==undefined) 
+                        break;
+                    let index = currentTodoDto.childrens.findIndex((td)=>{td.id!=idPath.at(-1)});
+                    currentTodoDto.childrens[index] = newTodoDto;
+                    break;
+                }
+                currentTodoDto = currentTodoDto?.childrens.find((td)=>td.id==idPath[i]);
+                i++;
+            }
+        }
+        console.log("UPDATING!");
+        console.log(workingTodoTree);
+        setTodoList(workingTodoTree);
+        if(selectedTodo!=undefined)
+            setSelectedTodo(workingTodoTree.find((td)=>td.id==selectedTodo.id))
+    }
     function onRootTodoAddSuccesful(todoDto:TodoDto)
     {
         setTodoList(todoList.concat([todoDto]));
@@ -139,7 +174,10 @@ export default function MainView()
                         </div>
                         :
                         
-                        <TodoDetails todo={selectedTodo} depth={0} onSubTodoAddSuccesful={onSubTodoAddSuccesful} onSubTodoRemovalSucceful={onSubTodoRemoveSuccesful}/>
+                        <TodoDetails todo={selectedTodo} depth={0} 
+                            onSubTodoAddSuccesful={onSubTodoAddSuccesful} 
+                            onSubTodoRemovalSucceful={onSubTodoRemoveSuccesful}
+                            onSubTodoUpdateSuccesful={onSubTodoUpdateSuccesful}/>
                            
                     }
                     </LoadingBoundary >
