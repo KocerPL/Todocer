@@ -17,9 +17,9 @@ export function fromSnakeCaseTodoDtoSingle(scTodoDto:any):TodoDto
         title:scTodoDto.title,
         description:scTodoDto.description,
         childrens:[],
-        createdAt:scTodoDto.created_at,
-        deadlineAt:scTodoDto.deadline_at,
-        completedAt:scTodoDto.completed_at
+        createdAt:new Date(scTodoDto.created_at),
+        deadlineAt:scTodoDto.deadline_at? new Date(scTodoDto.deadline_at):undefined,
+        completedAt:scTodoDto.completed_at? new Date(scTodoDto.completed_at):undefined
     }
 }
 export function fromSnakeCaseTodoDto(scTodoDto:any):TodoDto

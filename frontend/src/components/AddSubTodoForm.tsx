@@ -12,13 +12,13 @@ interface AddSubTodoFormProps
 export default function AddSubTodoForm({onCancelClick=()=>{},onAddSuccesful=()=>{},parentTodo}:AddSubTodoFormProps)
 {
     const titleInput = useRef<HTMLInputElement>(null);
-    const descriptionInput = useRef<HTMLInputElement>(null);
+    const descriptionTextArea = useRef<HTMLTextAreaElement>(null);
     const deadlineInput = useRef<HTMLInputElement>(null);
     const [titleError,setTitleError] = useState<string|undefined>(undefined);
     async function handleSubmit(event:React.SubmitEvent<HTMLFormElement>)
     {
         event.preventDefault();
-        if(titleInput.current == null || descriptionInput.current ==null || deadlineInput.current ==null)
+        if(titleInput.current == null || descriptionTextArea.current ==null || deadlineInput.current ==null)
             return;
         if(titleInput.current.value.length<1)
         {
@@ -29,7 +29,7 @@ export default function AddSubTodoForm({onCancelClick=()=>{},onAddSuccesful=()=>
             let cTodoDto:CreateTodoDto = {
                 parentTaskId:parentTodo.id,
                 title:titleInput.current?.value,
-                description:descriptionInput.current.value.length>0?descriptionInput.current.value:undefined,
+                description:descriptionTextArea.current.value.length>0?descriptionTextArea.current.value:undefined,
                 deadlineAt:deadlineInput.current.value?new Date(deadlineInput.current.value):undefined
             };
             let todoDto = await createTodo(cTodoDto);
@@ -55,7 +55,7 @@ export default function AddSubTodoForm({onCancelClick=()=>{},onAddSuccesful=()=>
             </div>
             <div className="flex flex-col gap-1"> 
                 <div className="text-xs text-gray-500">Opis Todo:</div>
-                <div><input ref={descriptionInput} type="text" className="rounded-xl p-1 text-black border-2" placeholder="Wpisz opis..."/></div>
+                <div><textarea ref={descriptionTextArea} className="field-sizing-content w-full rounded-xl p-1 text-black border-2" placeholder="Wpisz opis..."/></div>
             </div>
             <div className="flex flex-col gap-1">
                 <div className="text-xs text-gray-500">Deadline: </div>

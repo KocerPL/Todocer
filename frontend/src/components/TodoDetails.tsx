@@ -6,6 +6,7 @@ import { useNavigate } from "react-router-dom";
 import RemoveTodoForm from "./RemoveTodoForm";
 import type { UpdateTodoDto } from "../dtos/UpdateTodo.dto.mts";
 import { updateTodo } from "../services/todo.service";
+import { formatDateTimeForUI } from "../utils/utils";
 
 interface TodoDetailsProps 
 {
@@ -91,7 +92,7 @@ export default function TodoDetails({todo,depth,onSubTodoAddSuccesful=()=>{},onS
                 <div className="pl-5 flex flex-col py-1">
                     <div className="flex flex-row gap-1">
                         <button className="bg-blue-500 rounded-lg p-1 hover:bg-blue-400 hover:cursor-pointer" onClick={()=>{navigate(`/${todo.id}`)}} title="Wyświetl todo w nowej karcie"><Search size={24-depth} className="text-white"/></button>
-                        <button className="bg-yellow-500 rounded-lg p-1 hover:bg-yellow-400 hover:cursor-pointer" title="Edytuj"><LucidePen size={24-depth}/> </button>
+                        <button className="bg-yellow-500 rounded-lg p-1 hover:bg-yellow-400 hover:cursor-pointer" title="Edytuj" onClick={()=>{onSubTodoEditRequest([todo.id],todo)}}><LucidePen size={24-depth}/> </button>
                         <button className="bg-red-500 rounded-lg p-1 hover:bg-red-400 hover:cursor-pointer" onClick={()=>{onSubTodoRemoveRequest([todo.id],todo)}} title="Usuń"><LucideTrash size={24-depth}/></button>
                         {
                             todo.completedAt==undefined?
@@ -102,10 +103,10 @@ export default function TodoDetails({todo,depth,onSubTodoAddSuccesful=()=>{},onS
                     </div>
                         
                     <div  className={`${descriptionTextSize}`}>Opis: </div>
-                    <div  className={`${descriptionTextSize} pb-2`}>{todo.description?todo.description:"Brak opisu!"}</div>
-                    {todo.deadlineAt!=undefined? <div className={`${descriptionTextSize} text-red` }>Deadline: {todo.deadlineAt.toString().replace('T',' ').replace('Z',' ')}</div>:""}
-                    {todo.completedAt!=undefined? <div className={`${descriptionTextSize} text-green-500`}>Ukończono: {todo.completedAt.toString().replace('T',' ').replace('Z',' ')}</div>:""}
-                    <div className={`${descriptionTextSize} text-gray`}>Utworzono: {todo.createdAt.toString().replace('T',' ').replace('Z',' ')}</div>
+                    <div  className={`${descriptionTextSize} pb-2 whitespace-pre-wrap`}>{todo.description?todo.description:"Brak opisu!"}</div>
+                    {todo.deadlineAt!=undefined? <div className={`${descriptionTextSize} text-red` }>Deadline: {formatDateTimeForUI(todo.deadlineAt)}</div>:""}
+                    {todo.completedAt!=undefined? <div className={`${descriptionTextSize} text-green-500`}>Ukończono: {formatDateTimeForUI(todo.completedAt)}</div>:""}
+                    <div className={`${descriptionTextSize} text-gray`}>Utworzono: {formatDateTimeForUI(todo.createdAt)}</div>
                     <div>
                         <div className={`${descriptionTextSize}`}>Podzadania:</div>
                         <div>

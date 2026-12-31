@@ -8,6 +8,7 @@ import { useNavigate, useParams } from "react-router-dom";
 import TodoDetails from "../components/TodoDetails";
 import AddSubTodoForm from "../components/AddSubTodoForm";
 import RemoveTodoForm from "../components/RemoveTodoForm";
+import EditSubTodoForm from "../components/EditTodoForm";
 
 export default function MainView()
 {
@@ -21,8 +22,9 @@ export default function MainView()
     const [targetIdPath,setTargetIdPath] = useState<number[]>([]);
     const removeSubTodoDialog = useRef<HTMLDialogElement>(null);
     const addSubTodoDialog = useRef<HTMLDialogElement>(null);
+    const editSubTodoDialog =useRef<HTMLDialogElement>(null);
     const {todoId} = useParams();
-    const navigate =useNavigate();
+
     useEffect(()=>{
         (async ()=>{
             try{
@@ -167,7 +169,7 @@ export default function MainView()
     {
         setTargetIdPath(idPath);
         setTargetTodo(target);
-        //addSubTodoDialog.current?.showModal();
+        editSubTodoDialog.current?.showModal();
     }
     function onRootTodoAddSuccesful(todoDto:TodoDto)
     {
@@ -180,6 +182,9 @@ export default function MainView()
         </dialog>
         <dialog ref={removeSubTodoDialog} className="m-auto p-4 rounded-xl">
             <RemoveTodoForm todo={targetTodo} onCancel={()=>{removeSubTodoDialog.current?.close()}} onRemoveSuccesful={()=>{onSubTodoRemoveSuccesful(targetIdPath);removeSubTodoDialog.current?.close()}}/>
+        </dialog>
+        <dialog ref={editSubTodoDialog} className="m-auto p-4 rounded-xl">
+            <EditSubTodoForm targetTodo={targetTodo} onCancelClick={()=>{{editSubTodoDialog.current?.close()}}} onEditSuccesful={(todoDto)=>{onSubTodoUpdateSuccesful(targetIdPath,todoDto); editSubTodoDialog.current?.close()}}/>
         </dialog>
         <div className="flex flex-row h-full w-full">
             <div className="flex flex-col bg-gray-100">
