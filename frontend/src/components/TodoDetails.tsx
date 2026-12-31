@@ -14,12 +14,13 @@ interface TodoDetailsProps
     onSubTodoAddSuccesful?:(todoDto:TodoDto,idPath:number[])=>void
     onSubTodoRemovalSucceful?:(idPath:number[])=>void
     onSubTodoUpdateSuccesful?:(idPath:number[],newTodoDto:TodoDto)=>void
+    onSubTodoAddRequest?:(idPath:number[],targetTodo:TodoDto)=>void
+    onSubTodoRemoveRequest?:(idPath:number[],targetTodo:TodoDto)=>void
+    onSubTodoEditRequest?:(idPath:number[],targetTodo:TodoDto)=>void
 }
-export default function TodoDetails({todo,depth,onSubTodoAddSuccesful=()=>{},onSubTodoRemovalSucceful=()=>{},onSubTodoUpdateSuccesful=()=>{}}:TodoDetailsProps)
+export default function TodoDetails({todo,depth,onSubTodoAddSuccesful=()=>{},onSubTodoRemovalSucceful=()=>{},onSubTodoUpdateSuccesful=()=>{},onSubTodoAddRequest=()=>{},onSubTodoRemoveRequest=()=>{},onSubTodoEditRequest=()=>{}}:TodoDetailsProps)
 {
     const navigate = useNavigate();
-    const addSubTodoDialog = useRef<HTMLDialogElement>(null);
-    const removeDialog = useRef<HTMLDialogElement>(null);
     const textSizes = [
         "text-2xl",
         "text-xl",
@@ -30,25 +31,6 @@ export default function TodoDetails({todo,depth,onSubTodoAddSuccesful=()=>{},onS
     ];
     const titleTextSize = textSizes[Math.min(depth,textSizes.length-1)];
     const descriptionTextSize =textSizes[Math.min(depth+1,textSizes.length-1)];
-    function onAddSubTodoClick()
-    {
-        addSubTodoDialog.current?.showModal();
-    }
-    function onRemoveClick()
-    {
-        removeDialog.current?.showModal();
-    }
-    function onSubTodoAddSuccesfulUsingDialog(todoDto:TodoDto)
-    {
-        addSubTodoDialog.current?.close();
-        onSubTodoAddSuccesful(todoDto,[todo.id]);
-    }
-    function onRemoveSuccesfulUsingDialog()
-    {
-        removeDialog.current?.close();
-        onSubTodoRemovalSucceful([todo.id])
-    }
-
     function onSubTodoAddSuccesfulInSubTodo(todoDto:TodoDto,idPath:number[])
     {
         onSubTodoAddSuccesful(todoDto,[todo.id].concat(idPath))
@@ -68,9 +50,12 @@ export default function TodoDetails({todo,depth,onSubTodoAddSuccesful=()=>{},onS
             completedAt: time
         };
         try{
-         await updateTodo(todo.id,updateTodoDto)
-         let newTodoDto = todo;
-         newTodoDto.completedAt = time;
+         await updateTodo(todo.id,updateTodoDto);
+         let newTodoDto = 
+            {
+                ...todo,
+                completedAt:time
+            };
          onSubTodoUpdateSuccesful([todo.id],newTodoDto);
         }
         catch(error)
@@ -85,8 +70,9 @@ export default function TodoDetails({todo,depth,onSubTodoAddSuccesful=()=>{},onS
         };
         try{
          await updateTodo(todo.id,updateTodoDto)
-         let newTodoDto = todo;
-         newTodoDto.completedAt = undefined;
+         let newTodoDto = {...todo,
+            completedAt:undefined
+         };
          onSubTodoUpdateSuccesful([todo.id],newTodoDto);
         }
         catch(error)
@@ -94,27 +80,19 @@ export default function TodoDetails({todo,depth,onSubTodoAddSuccesful=()=>{},onS
             alert("There was an error!");
         }
     }
-    useEffect(()=>{
-
-    },[todo]);
     return (
         
         <div className="w-full h-full p-4 flex flex-col">
-            <dialog  ref={addSubTodoDialog} className="m-auto p-4 rounded-xl">
-                 <AddSubTodoForm parentTodo={todo} onCancelClick={()=>{addSubTodoDialog.current?.close()}} onAddSuccesful={onSubTodoAddSuccesfulUsingDialog}/>
-            </dialog>
-            <dialog ref={removeDialog} className="m-auto p-4 rounded-xl">
-                <RemoveTodoForm todo={todo} onCancel={()=>{removeDialog.current?.close()}} onRemoveSuccesful={onRemoveSuccesfulUsingDialog}/>
-            </dialog>
+            
             <div className={`${titleTextSize} flex flex-row items-center gap-2 font-bold`}>
-                <input type="checkbox" checked={todo.completedAt!=undefined} className="h-full aspect-square"/> 
+                <input type="checkbox" onChange={()=>{if(todo.completedAt==undefined) onDoneClick(); else onCancelDoneClick();}} checked={todo.completedAt!=undefined} className="h-full aspect-square hover:cursor-pointer accent-green-500"/> 
                 #{todo.id} - {todo.title}
             </div>
                 <div className="pl-5 flex flex-col py-1">
                     <div className="flex flex-row gap-1">
                         <button className="bg-blue-500 rounded-lg p-1 hover:bg-blue-400 hover:cursor-pointer" onClick={()=>{navigate(`/${todo.id}`)}} title="Wyświetl todo w nowej karcie"><Search size={24-depth} className="text-white"/></button>
                         <button className="bg-yellow-500 rounded-lg p-1 hover:bg-yellow-400 hover:cursor-pointer" title="Edytuj"><LucidePen size={24-depth}/> </button>
-                        <button className="bg-red-500 rounded-lg p-1 hover:bg-red-400 hover:cursor-pointer" onClick={onRemoveClick} title="Usuń"><LucideTrash size={24-depth}/></button>
+                        <button className="bg-red-500 rounded-lg p-1 hover:bg-red-400 hover:cursor-pointer" onClick={()=>{onSubTodoRemoveRequest([todo.id],todo)}} title="Usuń"><LucideTrash size={24-depth}/></button>
                         {
                             todo.completedAt==undefined?
                             <button className="bg-green-500 rounded-lg p-1 hover:bg-green-400 hover:cursor-pointer" onClick={onDoneClick} title="Oznacz jako ukończony"><LucideCheck size={24-depth}/></button>
@@ -123,26 +101,30 @@ export default function TodoDetails({todo,depth,onSubTodoAddSuccesful=()=>{},onS
                         }
                     </div>
                         
-                    <div  className={`${descriptionTextSize}`}>Opis: {todo.description?todo.description:"Brak opisu!"}</div>
+                    <div  className={`${descriptionTextSize}`}>Opis: </div>
+                    <div  className={`${descriptionTextSize} pb-2`}>{todo.description?todo.description:"Brak opisu!"}</div>
                     {todo.deadlineAt!=undefined? <div className={`${descriptionTextSize} text-red` }>Deadline: {todo.deadlineAt.toString().replace('T',' ').replace('Z',' ')}</div>:""}
                     {todo.completedAt!=undefined? <div className={`${descriptionTextSize} text-green-500`}>Ukończono: {todo.completedAt.toString().replace('T',' ').replace('Z',' ')}</div>:""}
                     <div className={`${descriptionTextSize} text-gray`}>Utworzono: {todo.createdAt.toString().replace('T',' ').replace('Z',' ')}</div>
                     <div>
                         <div className={`${descriptionTextSize}`}>Podzadania:</div>
-                        <div className="pl-3 ">
+                        <div>
                             <div className="border-l-4 border-gray-400 pl-2">
                             {
                                 todo.childrens.length<1?
-                                "Brak podzadań!":
+                                <span className={`${descriptionTextSize} text-yellow-800`}>Brak podzadań!</span>:
                                 <div>
                                     {todo.childrens.map((todoDto)=>(
-                                        <TodoDetails todo={todoDto} depth={depth+1} key={todoDto.id} onSubTodoAddSuccesful={onSubTodoAddSuccesfulInSubTodo} onSubTodoRemovalSucceful={onSubTodoRemoveSuccesfulInSubTodo} onSubTodoUpdateSuccesful={onSubTodoUpdateSuccesfulInSubTodo}/>
+                                        <TodoDetails todo={todoDto} depth={depth+1} key={todoDto.id} onSubTodoAddSuccesful={onSubTodoAddSuccesfulInSubTodo} onSubTodoRemovalSucceful={onSubTodoRemoveSuccesfulInSubTodo} onSubTodoUpdateSuccesful={onSubTodoUpdateSuccesfulInSubTodo}
+                                        onSubTodoAddRequest={(idPath,targetTodo)=>{onSubTodoAddRequest([todo.id].concat(idPath),targetTodo)}}
+                                        onSubTodoEditRequest={(idPath,targetTodo)=>{onSubTodoEditRequest([todo.id].concat(idPath),targetTodo)}}
+                                        onSubTodoRemoveRequest={(idPath,targetTodo)=>{onSubTodoRemoveRequest([todo.id].concat(idPath),targetTodo)}}/>
                                     ))}
                                 </div>
                             }
                             </div>
                             <div>
-                                <button className={`${descriptionTextSize} p-2 rounded-xl bg-green-500 hover:bg-green-400 hover:cursor-pointer`} onClick={onAddSubTodoClick}>
+                                <button className={`${descriptionTextSize} p-2 rounded-xl bg-green-500 hover:bg-green-400 hover:cursor-pointer`} onClick={()=>{onSubTodoAddRequest([todo.id],todo)}}>
                                     Dodaj podzadanie
                                 </button>
                             </div>

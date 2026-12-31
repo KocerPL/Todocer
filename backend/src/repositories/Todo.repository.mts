@@ -85,6 +85,7 @@ export class TodoRepository
         {
             todoModelsMap.set(row!.id,{
                 id:row!.id,
+                description:row!.description,
                 authorId:row!.author_id,
                 title:row!.title,
                 parentTaskId:row!.parent_task_id,
